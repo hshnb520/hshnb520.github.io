@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据号防顶号系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-top: 20px;
+        }
+
+        /* 头部样式 */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #4a76ea;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #6c757d;
+            font-size: 16px;
+        }
+
+        /* 表单区域样式 */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 150px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4a76ea;
+            box-shadow: 0 0 0 3px rgba(74, 118, 234, 0.25);
+        }
+
+        /* 按钮样式 */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .primary-btn {
+            background-color: #4a76ea;
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background-color: #3a67d0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(74, 118, 234, 0.3);
+        }
+
+        .secondary-btn {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .secondary-btn:hover {
+            background-color: #e0e0e0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .toggle-btn {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .toggle-btn:hover {
+            background-color: #3d8b40;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+        }
+
+        .toggle-btn.off {
+            background-color: #f44336;
+        }
+
+        .toggle-btn.off:hover {
+            background-color: #d32f2f;
+        }
+
+        /* 结果区域样式 */
+        .result-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+            display: none;
+        }
+
+        .result-section p {
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        /* 使用说明样式 */
+        .instructions {
+            margin-top: 40px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #4a76ea;
+        }
+
+        .instructions h3 {
+            color: #4a76ea;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        /* 监控开关样式 */
+        .monitor-toggle {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .monitor-toggle button {
+            width: auto;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-shield-alt"></i> 数据号防顶号系统</h1>
+            <p>保护账号安全，防止他人顶号</p>
+        </div>
+
+        <form id="tokenForm">
+            <div class="form-group">
+                <label for="inputField">输入数据号数据：</label>
+                <textarea id="inputField" name="input" placeholder="请在此处粘贴账号数据，例如：_Callback(xxxx);"></textarea>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="primary-btn">
+                    <i class="fas fa-magic"></i> 提取
+                </button>
+                <button type="button" class="secondary-btn" id="clearBtn">
+                    <i class="fas fa-times-circle"></i> 清空
+                </button>
+            </div>
+        </form>
+
+        <div class="monitor-toggle">
+            <button id="monitorBtn" class="toggle-btn">
+                <i class="fas fa-toggle-on"></i> 启用监控
+            </button>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <!-- 结果将显示在这里 -->
+        </div>
+
+        <div class="instructions">
+            <h3>使用说明：</h3>
+            <ul>
+                <li>支持直接粘贴 32 位的 access_token。</li>
+                <li>请先登录游戏至大厅，再输入对应账号数据进行操作。</li>
+                <li>提交后系统会自动处理并跳转至相关页面。</li>
+                <li>跳转后请点击刷新页面，并选择您要禁玩的游戏以防止顶号。</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            document.getElementById('inputField').value = '';
+        });
+        
+        document.getElementById('tokenForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const input = document.getElementById('inputField').value.trim();
+            if (!input) {
+                alert('请输入有效的数据号数据');
+                return;
+            }
+            // 这里可以添加提取逻辑
+            document.getElementById('resultSection').style.display = 'block';
+            document.getElementById('resultSection').innerHTML = '<p>提取结果将显示在这里</p>';
+        });
+
+        // 监控禁玩状态的脚本
+        let isBanned = false;
+        let isMonitoring = false;
+
+        const checkBannedStatus = () => {
+            if (!isMonitoring) return;
+
+            // 这里需要根据实际的网页元素进行修改
+            const bannedElement = document.querySelector('.banned-element'); // 替换为实际的元素选择器
+            if (bannedElement) {
+                if (!isBanned) {
+                    isBanned = true;
+                    console.log('检测到禁玩状态已开启');
+                    // 可以在这里添加禁玩状态开启的处理逻辑
+                }
+            } else {
+                if (isBanned) {
+                    isBanned = false;
+                    console.log('检测到禁玩状态已关闭，正在重新开启...');
+                    // 在这里添加禁玩状态关闭的处理逻辑，例如重新打开禁玩
+                    // 以下代码仅为示例，需要根据实际网页逻辑进行修改
+                    const bannedToggle = document.querySelector('.banned-toggle'); // 替换为实际的禁玩开关元素选择器
+                    if (bannedToggle) {
+                        bannedToggle.click();
+                        console.log('已重新开启禁玩');
+                    }
+                }
+            }
+        };
+
+        // 使用 MutationObserver 监控 DOM 变化
+        const observer = new MutationObserver(checkBannedStatus);
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+
+        // 定期检查禁玩状态
+        const monitorInterval = setInterval(checkBannedStatus, 5000); // 每5秒检查一次
+
+        // 监控开关按钮
+        document.getElementById('monitorBtn').addEventListener('click', function() {
+            isMonitoring = !isMonitoring;
+            const monitorBtn = document.getElementById('monitorBtn');
+            const icon = monitorBtn.querySelector('i');
+
+            if (isMonitoring) {
+                icon.className = 'fas fa-toggle-on';
+                monitorBtn.textContent = '监控已启用';
+                monitorBtn.classList.remove('off');
+                console.log('监控已启用');
+            } else {
+                icon.className = 'fas fa-toggle-off';
+                monitorBtn.textContent = '监控已禁用';
+                monitorBtn.classList.add('off');
+                console.log('监控已禁用');
+            }
+        });
+    </script>
+</body>
+</html>
